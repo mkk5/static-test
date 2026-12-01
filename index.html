@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GA4 test page</title>
+
+    <!-- Replace G-XXXXXXXXXX in both places with the stream's measurement ID. -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+      const MEASUREMENT_ID = 'G-XXXXXXXXXX'
+      window.dataLayer = window.dataLayer || []
+      function gtag() {
+        dataLayer.push(arguments)
+      }
+      const page = new URLSearchParams(location.search).get('page')
+      if (page) document.title = page + ' | GA4 test page'
+      gtag('js', new Date())
+      gtag('config', MEASUREMENT_ID)
+    </script>
+
+    <style>
+      body {
+        font: 16px/1.5 system-ui, sans-serif;
+        max-width: 640px;
+        margin: 48px auto;
+        padding: 0 16px;
+        color: #1a1a1a;
+      }
+      button {
+        font: inherit;
+        padding: 8px 14px;
+        margin: 4px 8px 4px 0;
+        cursor: pointer;
+      }
+      #log {
+        background: #f4f4f4;
+        padding: 12px;
+        min-height: 80px;
+        white-space: pre-wrap;
+        font: 13px/1.5 ui-monospace, monospace;
+      }
+      .warn {
+        background: #fff3cd;
+        padding: 10px 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>GA4 test page</h1>
+    <p id="status"></p>
+
+    <h2>Events</h2>
+    <button data-event="sign_up" data-params='{"method":"email"}'>sign_up</button>
+    <button data-event="generate_lead" data-params='{"currency":"USD","value":50}'>
+      generate_lead
+    </button>
+    <button data-event="purchase" data-params='{"currency":"USD","value":199,"transaction_id":""}'>
+      purchase
+    </button>
+    <button data-event="demo_request" data-params='{"plan":"pro"}'>demo_request (custom)</button>
+
+    <h2>Page views</h2>
+    <p>
+      Each link reloads this page with a different path and campaign, so reports get several pages
+      and traffic sources.
+    </p>
+    <ul>
+      <li><a href="?page=pricing&utm_source=google&utm_medium=cpc&utm_campaign=brand">Pricing, from Google ads</a></li>
+      <li><a href="?page=blog&utm_source=linkedin&utm_medium=social&utm_campaign=launch">Blog, from LinkedIn</a></li>
+      <li><a href="?page=contact&utm_source=newsletter&utm_medium=email&utm_campaign=december">Contact, from email</a></li>
+      <li><a href="?">Home, direct</a></li>
+    </ul>
+
+    <h2>Sent from this page load</h2>
+    <div id="log"></div>
+
+    <script>
+      const status = document.getElementById('status')
+      const log = document.getElementById('log')
+
+      if (MEASUREMENT_ID === 'G-XXXXXXXXXX') {
+        status.className = 'warn'
+        status.textContent = 'The measurement ID is still the placeholder, so nothing is being sent.'
+      } else {
+        status.textContent = 'Sending to ' + MEASUREMENT_ID
+      }
+
+      document.querySelectorAll('button[data-event]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const params = JSON.parse(button.dataset.params)
+          if ('transaction_id' in params) params.transaction_id = 'T' + Date.now()
+          gtag('event', button.dataset.event, params)
+          log.textContent += button.dataset.event + ' ' + JSON.stringify(params) + '\n'
+        })
+      })
+    </script>
+  </body>
+</html>
