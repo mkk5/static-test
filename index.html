@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>GA4 test page</title>
 
-    <!-- Replace G-XXXXXXXXXX in both places with the stream's measurement ID. -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KZ7TWMBXS6"></script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=G-KZ7TWMBXS6"></script>
     <script>
       const MEASUREMENT_ID = 'G-KZ7TWMBXS6'
       window.dataLayer = window.dataLayer || []
@@ -16,7 +15,6 @@
       const page = new URLSearchParams(location.search).get('page')
       if (page) document.title = page + ' | GA4 test page'
       gtag('js', new Date())
-      gtag('config', MEASUREMENT_ID)
     </script>
 
     <style>
